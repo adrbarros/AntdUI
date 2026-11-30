@@ -1280,7 +1280,7 @@ namespace AntdUI
                     else targetStyle &= ~FontStyle.Bold;
 
                     // 仅当样式确实变化时才创建新字体，减少无意义的对象开销
-                    if (targetStyle != baseFont.Style) createdFont = new Font(baseFont.FontFamily, baseFont.Size, targetStyle);
+                    if (targetStyle != baseFont.Style) createdFont = new Font(baseFont.FontFamily, baseFont.Size, targetStyle, baseFont.Unit);
                 }
 
                 using var _ = createdFont; // 自动释放创建的字体，null不影响
@@ -1439,14 +1439,10 @@ namespace AntdUI
         /// </summary>
         internal class Template : CELL
         {
-            public Template(Table table, Column column, PropertyDescriptor? prop, object? ov, ref int processing, IList<ICell> cels) : base(table, column, prop, ov)
+            public Template(Table table, Column column, PropertyDescriptor? prop, object? ov, IList<ICell> cels) : base(table, column, prop, ov)
             {
                 Value = cels;
-                foreach (var it in cels)
-                {
-                    it.SetCELL(this);
-                    if (it is CellBadge badge && badge.State == TState.Processing) processing++;
-                }
+                foreach (var it in cels) it.SetCELL(this);
             }
 
             /// <summary>

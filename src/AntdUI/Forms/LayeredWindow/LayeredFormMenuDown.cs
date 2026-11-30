@@ -31,7 +31,7 @@ namespace AntdUI
         ScrollBar ScrollBar;
         public LayeredFormMenuDown(Menu control, int radius, Rectangle rect, IList<MenuItem> items, bool up = false)
         {
-            CloseMode = CloseMode.Leave;
+            CloseMode = CloseMode.Click;
             ColorScheme = control.ColorScheme;
             cname = control.Name;
             isdark = Config.IsDark || control.ColorScheme == TAMode.Dark;
@@ -448,6 +448,7 @@ namespace AntdUI
                 }
             }
             if (it.has_sub) PaintArrow(g, it, brush.Color);
+            it.Val.PaintBadge(FontMe, it.Rect, g, ColorScheme, name);
         }
         void PaintIcon(Canvas g, OMenuItem it, Color fore)
         {
@@ -479,7 +480,7 @@ namespace AntdUI
             {
                 if (it.RightText != null) { has_rightText = true; break; }
             }
-            if (has_rightText) FontRight = new Font(FontMe.FontFamily, FontMe.Size * .8F);
+            if (has_rightText) FontRight = FontMe.GetFont(.8F);
 
             int sp = (int)Dpi, padd = (int)(text_height * .18F), padd2 = padd * 2, gap_x = (int)(DPadding.Width * Dpi), gap_y = (int)(DPadding.Height * Dpi),
             icon_size = (int)(text_height * IconRatio), icon_gap = (int)(text_height * IconGap), item_height = text_height + gap_y * 2, icon_xy = (item_height - icon_size) / 2,

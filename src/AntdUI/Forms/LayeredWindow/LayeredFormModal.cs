@@ -14,6 +14,9 @@ namespace AntdUI
 {
     internal class LayeredFormModal : Window, IEventListener, LayeredFormAsynLoad
     {
+        /// <summary>所属多层级浮层会话（由 ShowDialogMask / FormMask 统一创建并绑定）。</summary>
+        internal LayeredWindowSession? Session;
+
         internal Modal.Config config;
         Panel? panel_main;
         private readonly List<Button> navigationButtons = new List<Button>();
@@ -61,7 +64,6 @@ namespace AntdUI
                     Location = new Point(304, 0),
                     Name = "btn_ok",
                     Size = new Size(64, butt_h),
-                    WaveSize = 4,
                     TabIndex = 0,
                     Type = config.OkType,
                     Text = config.OkText
@@ -81,7 +83,6 @@ namespace AntdUI
                         Location = new Point(240, 0),
                         Name = "btn_no",
                         Size = new Size(64, butt_h),
-                        WaveSize = 4,
                         TabIndex = 1,
                         Text = config.CancelText
                     };
@@ -110,7 +111,6 @@ namespace AntdUI
                             AutoSizeMode = TAutoSize.Width,
                             Dock = DockStyle.Right,
                             Size = new Size(64, butt_h),
-                            WaveSize = 4,
                             Name = btn.Name,
                             Text = btn.Text,
                             Type = btn.Type,
@@ -211,7 +211,7 @@ namespace AntdUI
                 Padding = new Padding(paddingx, paddingy, paddingx, paddingy);
                 if (panel_main != null) panel_main.Height = butt_h;
 
-                using (var fontTitle = new Font(Font.FontFamily, Font.Size * 1.14F, FontStyle.Bold))
+                using (var fontTitle = Font.GetFontBold(1.14F))
                 {
                     int icon_size = g.MeasureString(Config.NullText, fontTitle).Height;
                     if (config.Content is Control control)
@@ -471,21 +471,7 @@ namespace AntdUI
             }
             if (config.Content is Control control) control.Dispose();
             Dispose();
-
-            if (config.ManualActivateParent)
-            {
-                // 在抽屉关闭后恢复主窗体的激活/置前
-                try
-                {
-                    var owner = config.Target.Parent();
-                    if (owner != null && owner.IsHandleCreated && owner.Visible)
-                    {
-                        if (owner.InvokeRequired) owner.BeginInvoke(new Action(() => owner.Activate()));
-                        else owner.Activate();
-                    }
-                }
-                catch { }
-            }
+            Session?.BeginClose();
         }
 
         DateTime old_now;
@@ -546,7 +532,7 @@ namespace AntdUI
             }
             using (var brush = new SolidBrush(Colour.Text.Get(config.ColorScheme, nameof(AntdUI.Modal))))
             {
-                using (var fontTitle = new Font(Font.FontFamily, Font.Size * 1.14F, FontStyle.Bold))
+                using (var fontTitle = Font.GetFontBold(1.14F))
                 {
                     g.DrawText(config.Title, fontTitle, brush, rectTitle, stringLeft);
                 }
