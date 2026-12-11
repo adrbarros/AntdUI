@@ -261,6 +261,7 @@ namespace AntdUI
     }
 
     #region 列调整
+
     public class TableColumnIndexChangedEventArgs : EventArgs
     {
         public TableColumnIndexChangedEventArgs(int source, int sourceReal, int target) : base()
@@ -301,6 +302,124 @@ namespace AntdUI
         }
 
         #endregion
+    }
+
+    /// <summary>
+    /// 手动拖拽调整列宽后事件参数
+    /// </summary>
+    public class TableColumnWidthChangedEventArgs : EventArgs
+    {
+        public TableColumnWidthChangedEventArgs(Column column, int index, int oldWidth, int width) : base()
+        {
+            Column = column;
+            Index = index;
+            OldWidth = oldWidth;
+            Width = width;
+        }
+
+        /// <summary>
+        /// 当前列
+        /// </summary>
+        public Column Column { get; private set; }
+
+        /// <summary>
+        /// 列序号
+        /// </summary>
+        public int Index { get; private set; }
+
+        /// <summary>
+        /// 调整前宽度
+        /// </summary>
+        public int OldWidth { get; private set; }
+
+        /// <summary>
+        /// 调整后宽度
+        /// </summary>
+        public int Width { get; private set; }
+    }
+
+    #endregion
+
+    #region 行列拖拽
+
+    public class RowBeginDraggingEventArgs : EventArgs
+    {
+        public RowBeginDraggingEventArgs(object record, int indexOrigin)
+        {
+            IndexOrigin = indexOrigin;
+            Record = record;
+        }
+        /// <summary>
+        /// 原始行数据
+        /// </summary>
+        public object Record { get; private set; }
+
+        /// <summary>
+        /// 初始行/列的位置
+        /// </summary>
+        public int IndexOrigin { get; private set; }
+
+        /// <summary>
+        /// 是否取消拖放
+        /// </summary>
+        public bool Cancel { set; get; }
+
+        public RowBeginDraggingEventArgs SetCancel(bool value = true)
+        {
+            Cancel = value;
+            return this;
+        }
+    }
+    public class RowEndDraggingEventArgs : RowBeginDraggingEventArgs
+    {
+        public RowEndDraggingEventArgs(object record, int indexOrigin, int indexNew) : base(record, indexOrigin)
+        {
+            IndexNew = indexNew;
+        }
+        /// <summary>
+        /// 新行的位置
+        /// </summary>
+        public int IndexNew { get; private set; }
+    }
+    public class ColumnBeginDraggingEventArgs : EventArgs
+    {
+        public ColumnBeginDraggingEventArgs(int indexOrigin, Column column)
+        {
+            IndexOrigin = indexOrigin;
+            Column = column;
+        }
+
+        /// <summary>
+        /// 初始行/列的位置
+        /// </summary>
+        public int IndexOrigin { get; private set; }
+
+        /// <summary>
+        /// 拖拽列
+        /// </summary>
+        public Column Column { get; private set; }
+
+        /// <summary>
+        /// 是否取消拖放
+        /// </summary>
+        public bool Cancel { set; get; }
+
+        public ColumnBeginDraggingEventArgs SetCancel(bool value = true)
+        {
+            Cancel = value;
+            return this;
+        }
+    }
+    public class ColumnEndDraggingEventArgs : ColumnBeginDraggingEventArgs
+    {
+        public ColumnEndDraggingEventArgs(int indexOrigin, int indexNew, Column column) : base(indexOrigin, column)
+        {
+            IndexNew = indexNew;
+        }
+        /// <summary>
+        /// 新列的位置
+        /// </summary>
+        public int IndexNew { get; private set; }
     }
 
     #endregion
