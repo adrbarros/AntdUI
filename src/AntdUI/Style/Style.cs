@@ -202,14 +202,16 @@ namespace AntdUI
                     case Colour.InfoActive: return "#1554AD".ToColor();
 
                     case Colour.DefaultBg: return "#141414".ToColor();
-                    case Colour.DefaultColor: return rgba(255, 255, 255, 0.85F);
                     case Colour.DefaultBorder: return "#424242".ToColor();
 
-                    case Colour.TagDefaultBg: return "#1D1D1D".ToColor();
-                    case Colour.TagDefaultColor: return rgba(255, 255, 255, 0.85F);
+                    case Colour.TagDefaultBg: return rgba(255, 255, 255, 0.08F);
 
                     case Colour.TextBase: return Color.White;
-                    case Colour.Text: return rgba(255, 255, 255, 0.85F);//216.75
+                    case Colour.Text:
+                    case Colour.DefaultColor:
+                    case Colour.TagDefaultColor:
+                    case Colour.TableHeaderColor: return rgba(255, 255, 255, 0.85F);//216.75
+
                     case Colour.TextSecondary: return rgba(255, 255, 255, 0.65F);//165.75
                     case Colour.TextTertiary: return rgba(255, 255, 255, 0.45F);//114.75
                     case Colour.TextQuaternary: return rgba(255, 255, 255, 0.25F);//63.75
@@ -239,6 +241,7 @@ namespace AntdUI
                     case Colour.BgSpotlight: return "#424242".ToColor();
 
                     case Colour.SwitchHandleBg: return Color.White;
+                    case Colour.TableHeaderBg: return "#1D1D1D".ToColor();
                 }
             }
             else
@@ -283,14 +286,16 @@ namespace AntdUI
                     case Colour.InfoActive: return "#0958D9".ToColor();
 
                     case Colour.DefaultBg: return Color.White;
-                    case Colour.DefaultColor: return rgba(0, 0, 0, 0.88F);
                     case Colour.DefaultBorder: return "#D9D9D9".ToColor();
 
-                    case Colour.TagDefaultBg: return "#FAFAFA".ToColor();
-                    case Colour.TagDefaultColor: return rgba(0, 0, 0, 0.88F);
+                    case Colour.TagDefaultBg: return rgba(0, 0, 0, 0.04F);
 
                     case Colour.TextBase: return Color.Black;
-                    case Colour.Text: return rgba(0, 0, 0, 0.88F);//224.4
+                    case Colour.Text:
+                    case Colour.DefaultColor:
+                    case Colour.TagDefaultColor:
+                    case Colour.TableHeaderColor: return rgba(0, 0, 0, 0.88F);//224.4
+
                     case Colour.TextSecondary: return rgba(0, 0, 0, 0.65F);//165.75
                     case Colour.TextTertiary: return rgba(0, 0, 0, 0.45F);//114.75
                     case Colour.TextQuaternary: return rgba(0, 0, 0, 0.25F);//63.75
@@ -320,6 +325,7 @@ namespace AntdUI
                     case Colour.BgSpotlight: return rgba(0, 0, 0, 0.85F);
 
                     case Colour.SwitchHandleBg: return Color.White;
+                    case Colour.TableHeaderBg: return "#FAFAFA".ToColor();
                 }
             }
             return Color.Transparent;
@@ -1107,7 +1113,7 @@ namespace AntdUI
             if (alpha == 0) return Color.Transparent;
             else
             {
-                if (baseColor.R == overlay.R && baseColor.G == overlay.G && baseColor.B == overlay.B)
+                if (baseColor.R == overlay.R && baseColor.G == overlay.G && baseColor.B == overlay.B && baseColor.R == baseColor.G && baseColor.G == baseColor.B)
                 {
                     int tmp = rgbbyte((overlay.R * overlayAlpha + baseColor.R * baseAlpha * (255 - overlayAlpha) / 255) / alpha);
                     return Color.FromArgb(alpha, tmp, tmp, tmp);
@@ -1440,7 +1446,17 @@ namespace AntdUI
         /// <summary>
         /// 开关手柄背景
         /// </summary>
-        SwitchHandleBg
+        SwitchHandleBg,
+
+        /// <summary>
+        /// 表格表头背景色
+        /// </summary>
+        TableHeaderBg,
+
+        /// <summary>
+        /// 表格表头文本色
+        /// </summary>
+        TableHeaderColor
     }
 
     public class HSL

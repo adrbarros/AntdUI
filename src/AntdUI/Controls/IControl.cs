@@ -207,6 +207,11 @@ namespace AntdUI
             }
         }
 
+        /// <summary>
+        /// 是否包含徽标
+        /// </summary>
+        public bool HasBadge => badge != null || badgeSvg != null;
+
         TAlign badgeAlign = TAlign.TR;
         /// <summary>
         /// 徽标方向
@@ -219,7 +224,7 @@ namespace AntdUI
             {
                 if (badgeAlign == value) return;
                 badgeAlign = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -235,55 +240,55 @@ namespace AntdUI
             {
                 if (badgeSize == value) return;
                 badgeSize = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
-        bool badgeMode = false;
+        bool? badgeMode;
         /// <summary>
         /// 徽标模式（镂空）
         /// </summary>
-        [Description("徽标模式（镂空）"), Category("徽标"), DefaultValue(false)]
-        public bool BadgeMode
+        [Description("徽标模式（镂空）"), Category("徽标"), DefaultValue(null)]
+        public bool? BadgeMode
         {
             get => badgeMode;
             set
             {
                 if (badgeMode == value) return;
                 badgeMode = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
-        Color? badgefore;
+        Color? badgeFore;
         /// <summary>
         /// 徽标前景颜色
         /// </summary>
         [Description("徽标前景颜色"), Category("徽标"), DefaultValue(null)]
         public Color? BadgeFore
         {
-            get => badgefore;
+            get => badgeFore;
             set
             {
-                if (badgefore == value) return;
-                badgefore = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (badgeFore == value) return;
+                badgeFore = value;
+                if (HasBadge) Invalidate();
             }
         }
 
-        Color? badgeback;
+        Color? badgeBack;
         /// <summary>
         /// 徽标背景颜色
         /// </summary>
         [Description("徽标背景颜色"), Category("徽标"), DefaultValue(null)]
         public Color? BadgeBack
         {
-            get => badgeback;
+            get => badgeBack;
             set
             {
-                if (badgeback == value) return;
-                badgeback = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (badgeBack == value) return;
+                badgeBack = value;
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -299,7 +304,7 @@ namespace AntdUI
             {
                 if (badgeBorderColor == value) return;
                 badgeBorderColor = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -315,7 +320,7 @@ namespace AntdUI
             {
                 if (badgeBorderWidth == value) return;
                 badgeBorderWidth = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -331,7 +336,7 @@ namespace AntdUI
             {
                 if (badgeOffsetX == value) return;
                 badgeOffsetX = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -346,7 +351,7 @@ namespace AntdUI
             {
                 if (badgeOffsetY == value) return;
                 badgeOffsetY = value;
-                if (badge != null || badgeSvg != null) Invalidate();
+                if (HasBadge) Invalidate();
             }
         }
 
@@ -441,30 +446,28 @@ namespace AntdUI
 
         #endregion
 
+#if !NET40
         #region 异步
 
         /// <summary>
         /// Spin 加载中
         /// </summary>
         /// <param name="action">需要等待的委托</param>
-        /// <param name="end">运行结束后的回调</param>
-        public Task Spin(Func<Spin.Config, Task> action, Action? end = null) => Spin(new Spin.Config(), action, end);
+        public async Task Spin(Func<Spin.Config, Task> action) => await Spin(new Spin.Config(), action);
 
         /// <summary>
         /// Spin 加载中
         /// </summary>
         /// <param name="text">加载文本</param>
         /// <param name="action">需要等待的委托</param>
-        /// <param name="end">运行结束后的回调</param>
-        public Task Spin(string text, Func<Spin.Config, Task> action, Action? end = null) => Spin(new Spin.Config(text), action, end);
+        public async Task Spin(string text, Func<Spin.Config, Task> action, Action? end = null) => await Spin(new Spin.Config(text), action);
 
         /// <summary>
         /// Spin 加载中
         /// </summary>
         /// <param name="action">需要等待的委托</param>
         /// <param name="token">取消令牌</param>
-        /// <param name="end">运行结束后的回调</param>
-        public Task Spin(Func<Spin.Config, Task> action, CancellationTokenSource? token, Action? end = null) => Spin(new Spin.Config().SetCancel(token), action, end);
+        public async Task Spin(Func<Spin.Config, Task> action, CancellationTokenSource? token) => await Spin(new Spin.Config().SetCancel(token), action);
 
         /// <summary>
         /// Spin 加载中
@@ -472,18 +475,56 @@ namespace AntdUI
         /// <param name="text">加载文本</param>
         /// <param name="action">需要等待的委托</param>
         /// <param name="token">取消令牌</param>
-        /// <param name="end">运行结束后的回调</param>
-        public Task Spin(string text, Func<Spin.Config, Task> action, CancellationTokenSource? token, Action? end = null) => Spin(new Spin.Config(text).SetCancel(token), action, end);
+        public async Task Spin(string text, Func<Spin.Config, Task> action, CancellationTokenSource? token) => await Spin(new Spin.Config(text).SetCancel(token), action);
 
         /// <summary>
         /// Spin 加载中
         /// </summary>
         /// <param name="config">自定义配置</param>
         /// <param name="action">需要等待的委托</param>
-        /// <param name="end">运行结束后的回调</param>
-        public Task Spin(Spin.Config config, Func<Spin.Config, Task> action, Action? end = null) => AntdUI.Spin.open(this, config, action, end);
+        public async Task Spin(Spin.Config config, Func<Spin.Config, Task> action) => await AntdUI.Spin.open(this, config, action);
 
         #endregion
+
+        #region 异步泛型
+
+        /// <summary>
+        /// Spin 加载中
+        /// </summary>
+        /// <param name="action">需要等待的委托</param>
+        public async Task<T> Spin<T>(Func<Spin.Config, Task<T>> action) => await Spin(new Spin.Config(), action);
+
+        /// <summary>
+        /// Spin 加载中
+        /// </summary>
+        /// <param name="text">加载文本</param>
+        /// <param name="action">需要等待的委托</param>
+        public async Task<T> Spin<T>(string text, Func<Spin.Config, Task<T>> action) => await Spin(new Spin.Config(text), action);
+
+        /// <summary>
+        /// Spin 加载中
+        /// </summary>
+        /// <param name="action">需要等待的委托</param>
+        /// <param name="token">取消令牌</param>
+        public async Task<T> Spin<T>(Func<Spin.Config, Task<T>> action, CancellationTokenSource? token) => await Spin(new Spin.Config().SetCancel(token), action);
+
+        /// <summary>
+        /// Spin 加载中
+        /// </summary>
+        /// <param name="text">加载文本</param>
+        /// <param name="action">需要等待的委托</param>
+        /// <param name="token">取消令牌</param>
+        public async Task<T> Spin<T>(string text, Func<Spin.Config, Task<T>> action, CancellationTokenSource? token) => await Spin(new Spin.Config(text).SetCancel(token), action);
+
+        /// <summary>
+        /// Spin 加载中
+        /// </summary>
+        /// <param name="config">自定义配置</param>
+        /// <param name="action">需要等待的委托</param>
+        public async Task<T> Spin<T>(Spin.Config config, Func<Spin.Config, Task<T>> action) => await AntdUI.Spin.open(this, config, action);
+
+        #endregion
+#endif
 
         #endregion
 
@@ -1103,7 +1144,7 @@ namespace AntdUI
         /// <summary>
         /// 徽标模式（镂空）
         /// </summary>
-        bool BadgeMode { get; set; }
+        bool? BadgeMode { get; set; }
 
         /// <summary>
         /// 徽标前景颜色
