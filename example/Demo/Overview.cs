@@ -161,13 +161,7 @@ namespace Demo
                 case "Rate":
                     return new Controls.Rate(this);
                 case "Table":
-#if DEBUG
-                    return new Controls.Table(this);
-#else
-                    return new Controls.TableAOT(this);
-#endif
-                case "EditableTable":
-                    return new Controls.EditableTable(this);
+                    return new Module(this, "Table", "表格", "展示行列数据。", Demo.Table.Page(this));
                 case "Image":
                     return new Controls.Preview(this);
                 case "VirtualPanel":
@@ -491,7 +485,6 @@ namespace Demo
                 new IList("Popover", "气泡卡片", res_light.Popover, res_dark.Popover),
                 new IList("Segmented", "分段控制器", res_light.Segmented, res_dark.Segmented),
                 new IList("Table", "表格", res_light.Table, res_dark.Table),
-                new IList("EditableTable", "可编辑表格", res_light.Table, res_dark.Table),
                 new IList("Tabs", "标签页", res_light.Tabs, res_dark.Tabs),
                 new IList("Tag", "标签", res_light.Tag, res_dark.Tag),
                 new IList("Timeline", "时间轴", res_light.Timeline, res_dark.Timeline),
@@ -586,12 +579,14 @@ namespace Demo
                     AntdUI.Pinyin.GetPinyin(_key).ToLower(),
                     AntdUI.Pinyin.GetInitials(_key).ToLower()
                 };
-                imgs = new Image[] { AntdUI.SvgExtend.SvgToBmp(_img_light), AntdUI.SvgExtend.SvgToBmp(_img_dark) };
+                img_light = _img_light;
+                img_dark = _img_dark;
             }
             public string id { get; set; }
             public string[] keyword { get; set; }
             public string key { get; set; }
-            public Image[] imgs { get; set; }
+            public string img_light { get; set; }
+            public string img_dark { get; set; }
         }
 
         #region 渲染
@@ -635,11 +630,18 @@ namespace Demo
                 }
                 try
                 {
-                    var bmp = AntdUI.Config.IsDark ? data.imgs[1] : data.imgs[0];
+                    var bmp = GetBmp(e.Panel.Dpi);
                     if (bmp.Width > rect_ico.Width && bmp.Height > rect_ico.Height) g.Image(rect_ico, bmp, AntdUI.TFit.Contain);
                     else g.Image(bmp, rect_ico.X + (rect_ico.Width - bmp.Width) / 2, rect_ico.Y + (rect_ico.Height - bmp.Height) / 2, bmp.Width, bmp.Height);
                 }
                 catch { }
+            }
+
+            Bitmap bmp_light, bmp_dark;
+            Bitmap GetBmp(float dpi)
+            {
+                if (AntdUI.Config.IsDark) return bmp_dark ??= AntdUI.SvgExtend.SvgToBmp(data.img_dark, dpi);
+                else return bmp_light ??= AntdUI.SvgExtend.SvgToBmp(data.img_light, dpi);
             }
 
             int thickness;
@@ -658,6 +660,14 @@ namespace Demo
                 rect_line = new RectangleF(size, title_height - thickness / 2F, rw - size2, thickness);
                 rect_ico = new Rectangle(size, title_height + (rh - title_height - iconMax) / 2, rw - size2, iconMax);
                 return new Size(w, h);
+            }
+
+            public override void Dispose(AntdUI.VirtualPanel sender, bool disposed = false)
+            {
+                bmp_light?.Dispose();
+                bmp_dark?.Dispose();
+                bmp_light = bmp_dark = null;
+                base.Dispose(sender, disposed);
             }
         }
 

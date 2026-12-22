@@ -570,7 +570,23 @@ namespace AntdUI
         {
             if (row.Type == RowType.None)
             {
-                if (row.INDEX == flashIndex) g.Fill(rowSelectedBg ?? Colour.PrimaryBg.Get(ColorScheme, nameof(Table), Name), rect);
+                if (row.INDEX == flashIndex)
+                {
+                    if (RowFlashAnimation == null) g.Fill(rowSelectedBg ?? Colour.PrimaryBg.Get(ColorScheme, nameof(Table), Name), rect);
+                    else
+                    {
+                        var state = g.Save();
+                        try
+                        {
+                            RowFlashAnimation.Paint(new TableFlashFocusArgs(this, g, row.RECORD, row.INDEX, rect, flashElapsed, flashDuration, Dpi));
+                        }
+                        finally
+                        {
+                            g.Restore(state);
+                        }
+                    }
+
+                }
                 else if (selectedIndex.Contains(row.INDEX) || (row.Select && ShowCheckBg))
                 {
                     if (selectedIndex.Contains(row.INDEX) && row.Select) g.Fill(Colour.PrimaryBgHover.Get(ColorScheme, nameof(Table), Name), rect);

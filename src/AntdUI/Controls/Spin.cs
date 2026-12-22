@@ -362,7 +362,6 @@ namespace AntdUI
         /// <param name="error">发生错误时的回调</param>
         public static Task open(Control control, string text, Action<Config> action, Action? end = null, Action<Exception>? error = null) => open(control, new Config(text), action, end, error);
 
-
         /// <summary>
         /// Spin 加载中
         /// </summary>
@@ -395,21 +394,17 @@ namespace AntdUI
         public static Task open(Control control, Config config, Action<Config> action, Action? end = null, Action<Exception>? error = null)
         {
             var parent = control.FindPARENT();
-            if (parent is LayeredFormAsynLoad model)
+            if (parent is LayeredFormAsynLoad model && model.IsLoad)
             {
-                if (model.IsLoad)
+                var Event = new ManualResetEvent(false);
+                model.LoadCompleted += () => Event.SetWait();
+                return ITask.Run(() =>
                 {
-                    var Event = new ManualResetEvent(false);
-                    model.LoadCompleted += () => Event.SetWait();
-                    return ITask.Run(() =>
-                    {
-                        var r = Event.Wait(1000);
-                        Event.Dispose();
-                        if (r) return;
-                        open_core(control, true, parent, config, action, end, error)?.Wait();
-                    });
-                }
-                else return open_core(control, control.InvokeRequired, parent, config, action, end, error);
+                    var r = Event.Wait(1000);
+                    Event.Dispose();
+                    if (r) return;
+                    open_core(control, true, parent, config, action, end, error)?.Wait();
+                });
             }
             return open_core(control, control.InvokeRequired, parent, config, action, end, error);
         }
@@ -517,20 +512,16 @@ namespace AntdUI
         public async static Task open(Control control, Config config, Func<Config, Task> action)
         {
             var parent = control.FindPARENT();
-            if (parent is LayeredFormAsynLoad model)
+            if (parent is LayeredFormAsynLoad model && model.IsLoad)
             {
-                if (model.IsLoad)
-                {
-                    var Event = new ManualResetEvent(false);
-                    model.LoadCompleted += () => Event.SetWait();
-                    var r = Event.Wait(1000);
-                    Event.Dispose();
-                    if (r) throw new Exception("Load error");
-                    await open_core(control, true, parent, config, action);
-                }
-                else await open_core(control, control.InvokeRequired, parent, config, action);
+                var Event = new ManualResetEvent(false);
+                model.LoadCompleted += () => Event.SetWait();
+                var r = Event.Wait(1000);
+                Event.Dispose();
+                if (r) throw new Exception("Load error");
+                await open_core(control, true, parent, config, action);
             }
-            await open_core(control, control.InvokeRequired, parent, config, action);
+            else await open_core(control, control.InvokeRequired, parent, config, action);
         }
 
         static async Task open_core(Control control, bool InvokeRequired, Form? parent, Config config, Func<Config, Task> action)
@@ -599,18 +590,14 @@ namespace AntdUI
         public static async Task<T> open<T>(Control control, Config config, Func<Config, Task<T>> action)
         {
             var parent = control.FindPARENT();
-            if (parent is LayeredFormAsynLoad model)
+            if (parent is LayeredFormAsynLoad model && model.IsLoad)
             {
-                if (model.IsLoad)
-                {
-                    var Event = new ManualResetEvent(false);
-                    model.LoadCompleted += () => Event.SetWait();
-                    var r = Event.Wait(1000);
-                    Event.Dispose();
-                    if (r) throw new Exception("Load error");
-                    return await open_core(control, true, parent, config, action);
-                }
-                else return await open_core(control, control.InvokeRequired, parent, config, action);
+                var Event = new ManualResetEvent(false);
+                model.LoadCompleted += () => Event.SetWait();
+                var r = Event.Wait(1000);
+                Event.Dispose();
+                if (r) throw new Exception("Load error");
+                return await open_core(control, true, parent, config, action);
             }
             return await open_core(control, control.InvokeRequired, parent, config, action);
         }
@@ -949,6 +936,13 @@ namespace AntdUI
                 SetLocation(form.Location);
                 if (_config.Radius.HasValue) Radius = _config.Radius.Value;
                 else HasBor = form.FormFrame(out Radius, out Bor);
+            }
+            else if (parent is LayeredFormModal modal)
+            {
+                SetSize(modal.Size);
+                SetLocation(modal.Location);
+                if (_config.Radius.HasValue) Radius = _config.Radius.Value;
+                else HasBor = modal.FormFrame(out Radius, out Bor);
             }
             else
             {

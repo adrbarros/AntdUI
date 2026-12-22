@@ -292,7 +292,9 @@ namespace AntdUI
         /// <summary>
         /// 间距
         /// </summary>
-        [Description("间距"), Category(nameof(CategoryAttribute.Appearance)), DefaultValue(null)]
+        [Browsable(false)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Description("间距"), Category(nameof(CategoryAttribute.Appearance)), DefaultValue(12)]
         public int? Gap
         {
             get
@@ -622,6 +624,17 @@ namespace AntdUI
                 OnPropertyChanged(nameof(RowSelectedFore));
             }
         }
+
+        #region 焦点行闪烁
+
+        /// <summary>
+        /// 焦点行闪烁绘制类（为 null 时使用默认背景闪烁）
+        /// </summary>
+        [Description("焦点行闪烁绘制类"), Category(nameof(CategoryAttribute.Appearance)), DefaultValue(null)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public TableFlashFocus? RowFlashAnimation { get; set; }
+
+        #endregion
 
         float borderWidth = 1F;
         /// <summary>
@@ -1207,25 +1220,72 @@ namespace AntdUI
             if (row == null) return;
             if (duration == null)
             {
-                //SelectedIndex = row.INDEX;
-                if (selectedIndex.Length == 1 && selectedIndex[0] == row.INDEX) return;
-                selectedIndex = new int[1] { row.INDEX };
-                Invalidate();
+                StopFlash();
+                SelectedIndex = row.INDEX;
             }
-            else
-            {
-                flashIndex = row.INDEX;
-                Invalidate();
-                new AnimationTask(this, () =>
-                {
-                    flashIndex = null;
-                    Invalidate();
-                    return false;
-                }, 10, null, duration.Value);
-            }
+            else FlashRow(row.INDEX, duration.Value);
         }
 
         int? flashIndex;
+        int flashToken, flashElapsed, flashDuration;
+
+        /// <summary>
+        /// 开始焦点行闪烁动画
+        /// </summary>
+        /// <param name="index">行</param>
+        /// <param name="duration">时长（毫秒）</param>
+        void FlashRow(int index, int duration)
+        {
+            if (duration < 1) duration = 1;
+            int token = ++flashToken;
+            flashIndex = index;
+            flashDuration = duration;
+            flashElapsed = 0;
+            Invalidate();
+            if (RowFlashAnimation == null)
+            {
+                new AnimationTask(this, () =>
+                {
+                    if (token == flashToken)
+                    {
+                        flashIndex = null;
+                        Invalidate();
+                    }
+                    return false;
+                }, 10, null, duration);
+                return;
+            }
+            int start = Environment.TickCount, interval = RowFlashAnimation.Interval;
+            new AnimationTask(this, () =>
+            {
+                if (token != flashToken) return false;
+                int elapsed = unchecked(Environment.TickCount - start);
+                if (elapsed >= duration)
+                {
+                    if (token == flashToken)
+                    {
+                        flashIndex = null;
+                        flashElapsed = duration;
+                        Invalidate();
+                    }
+                    return false;
+                }
+                flashElapsed = elapsed;
+                Invalidate();
+                return true;
+            }, interval);
+        }
+
+        /// <summary>
+        /// 停止焦点行闪烁动画
+        /// </summary>
+        void StopFlash()
+        {
+            if (flashIndex == null) return;
+            flashToken++;
+            flashIndex = null;
+            Invalidate();
+        }
 
         #endregion
 
@@ -2568,9 +2628,54 @@ namespace AntdUI
         public int? MaxCount { get; set; }
 
         /// <summary>
-        /// 图标大小 (默认按CELL大小决定)
+        /// 图标比例（相对字体高度，对齐 Input.IconRatio，默认 0.7）
         /// </summary>
-        public int? IconMaxSize { get; set; }
+        public float IconRatio { get; set; } = .7F;
+
+        /// <summary>
+        /// 图标与文本/箭头间距比例（相对字体高度，对齐 Input.IconGap，默认 0.25）
+        /// </summary>
+        public float IconGap { get; set; } = .25F;
+
+        /// <summary>
+        /// 是否列表样式
+        /// </summary>
+        public bool List { get; set; } = true;
+
+        /// <summary>
+        /// 菜单弹出位置
+        /// </summary>
+        public TAlignFrom Placement { get; set; } = TAlignFrom.BL;
+
+        /// <summary>
+        /// 是否列表自动宽度
+        /// </summary>
+        public bool ListAutoWidth { get; set; } = true;
+
+        /// <summary>
+        /// 下拉圆角
+        /// </summary>
+        public int? DropDownRadius { get; set; }
+
+        /// <summary>
+        /// 下拉箭头是否显示
+        /// </summary>
+        public bool DropDownArrow { get; set; }
+
+        /// <summary>
+        /// 下拉边距
+        /// </summary>
+        public Size DropDownPadding { get; set; } = new Size(12, 5);
+
+        /// <summary>
+        /// 下拉文本方向
+        /// </summary>
+        public TAlign DropDownTextAlign { get; set; } = TAlign.Left;
+
+        /// <summary>
+        /// 是否显示下拉箭头
+        /// </summary>
+        public bool ShowArrow { get; set; }
 
         #region 设置
 
@@ -2584,14 +2689,69 @@ namespace AntdUI
             Items = new List<SelectItem>(list);
             return this;
         }
+        public ColumnSelect SetCellType(SelectCellType value)
+        {
+            CellType = value;
+            return this;
+        }
         public ColumnSelect SetMaxCount(int? value)
         {
             MaxCount = value;
             return this;
         }
-        public ColumnSelect SetIconMaxSize(int? value)
+        public ColumnSelect SetIconRatio(float value)
         {
-            IconMaxSize = value;
+            IconRatio = value;
+            return this;
+        }
+        public ColumnSelect SetIconGap(float value)
+        {
+            IconGap = value;
+            return this;
+        }
+        public ColumnSelect SetList(bool value = true)
+        {
+            List = value;
+            return this;
+        }
+        public ColumnSelect SetPlacement(TAlignFrom value)
+        {
+            Placement = value;
+            return this;
+        }
+        public ColumnSelect SetListAutoWidth(bool value = false)
+        {
+            ListAutoWidth = value;
+            return this;
+        }
+        public ColumnSelect SetDropDownRadius(int? value)
+        {
+            DropDownRadius = value;
+            return this;
+        }
+        public ColumnSelect SetDropDownArrow(bool value = true)
+        {
+            DropDownArrow = value;
+            return this;
+        }
+        public ColumnSelect SetDropDownPadding(Size value)
+        {
+            DropDownPadding = value;
+            return this;
+        }
+        public ColumnSelect SetDropDownPadding(int x, int y)
+        {
+            DropDownPadding = new Size(x, y);
+            return this;
+        }
+        public ColumnSelect SetDropDownTextAlign(TAlign value)
+        {
+            DropDownTextAlign = value;
+            return this;
+        }
+        public ColumnSelect SetShowArrow(bool value = true)
+        {
+            ShowArrow = value;
             return this;
         }
 
